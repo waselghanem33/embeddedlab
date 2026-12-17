@@ -1,0 +1,18 @@
+import assert from 'node:assert/strict';
+import {config,timeout,simulate,power,adc,alias} from './reliability.mjs';
+assert.equal(config(9,'interrupt'),0x61);
+assert.equal(config(7,'reset'),0x0f);
+assert.equal(config(6,'both'),0x4e);
+assert.equal(timeout(9),8.192);
+assert.equal(timeout(0),.016);
+assert.throws(()=>config(10,'reset'));
+assert.equal(simulate({index:7,mode:'reset'}).at(-1).type,'reset');
+assert.equal(simulate({index:7,mode:'reset'}).at(-1).t,4.548);
+assert.deepEqual(simulate({index:7,mode:'both'}).filter(e=>e.type!=='service').map(e=>e.type),['interrupt','reset']);
+assert.equal(simulate({mode:'off'}).some(e=>e.type==='reset'),false);
+assert.equal(simulate({hang:100}).some(e=>e.type==='reset'),false);
+assert.equal(adc(5,5),1023);
+assert.equal(adc(2.5,5),512);
+assert.equal(alias(7,10),3);
+assert.equal(power(10,0,1,9,100).hours,100);
+console.log('Reliability model checks passed');
